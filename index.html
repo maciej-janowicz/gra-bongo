@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10261c">
+<title>Bongo kontra Źli Obcy – gra dydaktyczna (PRU)</title>
+<style>
+:root{--tlo:#10261c;--karta:#fbf6e9;--tusz:#1f2d24;--szary:#5d6b61;--banan:#ffcf3f;--lisc:#2f7d4a;--lawa:#b3361f;--linia:#e2d8bd}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(circle at 20% 0,#1f4a33,var(--tlo) 60%) fixed,var(--tlo);color:var(--tusz);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.ramka{max-width:560px;margin:0 auto;padding:10px 12px calc(32px + env(safe-area-inset-bottom))}
+header{color:#f4efdc;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem}
+header b{color:var(--banan)}
+.pasek{height:8px;background:#ffffff22;border-radius:4px;margin:8px 0;overflow:hidden}
+.pasek div{height:100%;background:var(--banan);width:0;transition:width .4s}
+.karta{background:var(--karta);border-radius:18px;padding:18px 16px;box-shadow:0 10px 30px #0006;margin-bottom:12px}
+h1{font-size:1.5rem;line-height:1.2;margin:.2em 0 .5em;text-align:center}
+h2{font-size:1.2rem;line-height:1.25;margin:.1em 0 .6em}
+p{margin:0 0 .75em}
+.nad{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--szary);margin-bottom:6px}
+.scena{display:block;width:100%;max-width:340px;margin:0 auto 10px;border-radius:14px}
+.opowiesc{font-family:Georgia,"Times New Roman",serif;font-size:1.04rem}
+button{font:inherit;color:var(--tusz);cursor:pointer;border-radius:12px;border:2px solid var(--linia);background:#fff;padding:11px 13px;min-height:46px}
+button:focus-visible,input:focus-visible{outline:3px solid #2a6fdb;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.glowny{width:100%;background:var(--banan);border-color:#d9a900;font-weight:800;margin-top:8px}
+.maly{font-size:.82rem;min-height:36px;padding:6px 10px}
+.opcje{display:grid;gap:8px;margin-top:10px}
+.opcja{text-align:left;width:100%}
+.opcja[aria-pressed="true"]{border-color:var(--lisc);background:#e4f3e6;box-shadow:inset 4px 0 0 var(--lisc)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+pre{background:#22352a;color:#e9f5e6;border-radius:10px;padding:10px;font-size:.8rem;white-space:pre-wrap;word-break:break-word}
+.kolejka{list-style:none;padding:0;margin:10px 0 0;counter-reset:n;display:grid;gap:6px}
+.kolejka li{counter-increment:n;border:2px dashed var(--linia);border-radius:12px;padding:8px 10px;min-height:42px;font-size:.93rem}
+.kolejka li::before{content:counter(n) ". ";font-weight:800;color:var(--lisc)}
+.kolejka li.pelne{border-style:solid;border-color:var(--lisc);background:#eef7ef}
+.rzecz{border:2px solid var(--linia);border-radius:12px;padding:9px;background:#fff}
+.kosze{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.kosze button{flex:1 1 90px;font-size:.84rem;min-height:40px;padding:6px}
+input{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--linia);background:#fff;color:var(--tusz)}
+label{display:block;font-weight:700;margin:10px 0 4px}
+.werdykt{border-radius:12px;padding:12px;margin-top:12px;border-left:6px solid var(--lisc);background:#e4f3e6}
+.werdykt.zle{border-color:var(--lawa);background:#fbe6e1}
+.werdykt p:last-child{margin:0}
+.uwaga{font-size:.84rem;color:var(--szary)}
+.tekstowy{background:none;border:0;color:#cfe3d4;text-decoration:underline;font-size:.8rem;display:block;margin:6px auto}
+/* certyfikat */
+.cert{background:linear-gradient(160deg,#fffdf4,#f6ead0);border:7px double #a8791b;border-radius:12px;padding:12px 12px 10px;text-align:center;font-family:Georgia,"Times New Roman",serif;box-shadow:0 10px 30px #0007}
+.cert .gora{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:#7a5a14}
+.cert h1{font-size:1.38rem;margin:2px 0 4px;color:#6d1f12}
+.cert svg{width:112px;height:112px;display:block;margin:0 auto}
+.cert .imie{font-size:1.35rem;font-weight:700;border-bottom:2px solid #a8791b;margin:2px 10px 6px;overflow-wrap:anywhere}
+.cert p{margin:0 0 5px;font-size:.88rem;line-height:1.35}
+.cert .ranga{font-weight:700;color:var(--lisc);font-size:1rem}
+.cert .dane{font:.74rem/1.45 system-ui,sans-serif;color:#4a4535}
+.podpis{display:flex;justify-content:space-between;align-items:flex-end;margin-top:4px;gap:6px}
+.podpis .kto{font:italic 1.5rem "Snell Roundhand","Segoe Script","Comic Sans MS",cursive;color:#2a2018;border-bottom:1px solid #2a2018;padding:0 8px}
+.podpis small{display:block;font-size:.68rem;font-family:system-ui,sans-serif}
+.pieczec{width:64px!important;height:64px!important;margin:0!important;transform:rotate(-12deg)}
+.prosba{color:#fff;text-align:center;font-weight:700;margin:10px 0 4px;font-size:.92rem}
+@media (prefers-reduced-motion:reduce){.pasek div{transition:none}}
+</style>
+</head>
+<body>
+<div class="ramka">
+  <header id="naglowek"><span><b>Bongo</b> kontra Źli Obcy</span><span id="stan" aria-live="polite"></span></header>
+  <div class="pasek" id="pasek"><div id="postep"></div></div>
+  <main id="ekran"></main>
+</div>
+<noscript><p style="color:#fff;text-align:center">Gra wymaga włączonej obsługi JavaScript.</p></noscript>
+
+<script>
+"use strict";
+/* ================== RYSUNKI (własne) ================== */
+function bongo(mina){
+  const usta = mina==="zdziwiony" ? '<ellipse cx="60" cy="86" rx="8" ry="9" fill="#3a1d16"/>'
+    : mina==="smutny" ? '<path d="M46 91 Q60 80 74 91" stroke="#2b1a12" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    : '<path d="M42 81 Q60 100 78 81 Q60 87 42 81Z" fill="#3a1d16"/><path d="M49 83 h22" stroke="#fff" stroke-width="3"/>';
+  return '<circle cx="20" cy="52" r="12" fill="#4a4644"/><circle cx="100" cy="52" r="12" fill="#4a4644"/>'
+    +'<circle cx="20" cy="52" r="6" fill="#9b8478"/><circle cx="100" cy="52" r="6" fill="#9b8478"/>'
+    +'<path d="M60 6 C28 6 20 30 20 55 C18 90 34 112 60 112 C86 112 102 90 100 55 C100 30 92 6 60 6Z" fill="#4a4644"/>'
+    +'<path d="M60 34 C48 20 28 30 32 50 C34 58 30 62 30 72 C30 94 44 104 60 104 C76 104 90 94 90 72 C90 62 86 58 88 50 C92 30 72 20 60 34Z" fill="#b09585"/>'
+    +'<circle cx="46" cy="49" r="8" fill="#fff"/><circle cx="74" cy="49" r="8" fill="#fff"/>'
+    +'<circle cx="48" cy="50" r="4" fill="#1d1410"/><circle cx="72" cy="50" r="4" fill="#1d1410"/>'
+    +'<path d="M33 38 Q46 30 57 40 M63 40 Q74 30 87 38" stroke="#2f2b29" stroke-width="5" fill="none" stroke-linecap="round"/>'
+    +'<ellipse cx="53" cy="68" rx="4" ry="3" fill="#4a2f25"/><ellipse cx="67" cy="68" rx="4" ry="3" fill="#4a2f25"/>' + usta;
+}
+function obcy(x,y,s,wodz){
+  return `<g transform="translate(${x} ${y}) scale(${s})">`
+   +'<path d="M-18 -26 Q-30 -46 -36 -38 M18 -26 Q30 -46 36 -38" stroke="#8a5fc0" stroke-width="4" fill="none"/>'
+   +'<circle cx="-36" cy="-38" r="5" fill="#ffcf3f"/><circle cx="36" cy="-38" r="5" fill="#ffcf3f"/>'
+   +'<path d="M-30 34 Q-40 -30 0 -32 Q40 -30 30 34 L18 26 L9 36 L0 26 L-9 36 L-18 26Z" fill="#8a5fc0"/>'
+   +'<circle cx="-13" cy="-10" r="7" fill="#fff"/><circle cx="13" cy="-10" r="7" fill="#fff"/><circle cx="0" cy="-21" r="6" fill="#fff"/>'
+   +'<circle cx="-12" cy="-9" r="3"/><circle cx="12" cy="-9" r="3"/><circle cx="0" cy="-20" r="2.5"/>'
+   +'<path d="M-17 7 L-11 15 L-5 7 L0 15 L5 7 L11 15 L17 7" stroke="#fff" stroke-width="3" fill="none"/>'
+   +(wodz?'<path d="M-24 -22 L-6 -2" stroke="#ff7a59" stroke-width="3"/><path d="M-20 -13 l7 -5 M-15 -7 l7 -5" stroke="#ff7a59" stroke-width="2"/>':'')
+   +'</g>';
+}
+function toster(x,y){
+  return `<g transform="translate(${x} ${y})"><rect x="0" y="8" width="62" height="40" rx="12" fill="#c9d2d8"/>`
+   +'<rect x="12" y="2" width="38" height="14" rx="5" fill="#e6b566"/><rect x="8" y="13" width="46" height="5" fill="#59656d"/>'
+   +'<circle cx="50" cy="34" r="5" fill="#59656d"/><rect x="6" y="48" width="9" height="5" fill="#59656d"/><rect x="47" y="48" width="9" height="5" fill="#59656d"/></g>';
+}
+function ul(x,y){return `<g transform="translate(${x} ${y})"><path d="M0 40 Q0 0 24 0 Q48 0 48 40Z" fill="#e0a526"/><path d="M4 18 H44 M1 29 H47 M10 8 H38" stroke="#8d6210" stroke-width="3"/><circle cx="24" cy="32" r="6" fill="#4c3306"/><text x="48" y="2" font-size="15">🐝</text><text x="-14" y="16" font-size="12">🐝</text></g>`;}
+function scena(co){
+  let s='<svg class="scena" viewBox="0 0 340 170" role="img" aria-label="Ilustracja: goryl Bongo w dżungli">'
+   +'<rect width="340" height="170" fill="#bfe3c0"/><circle cx="300" cy="28" r="18" fill="#ffe27a"/>'
+   +'<path d="M0 60 Q40 20 80 62 Q130 18 180 60 Q240 22 290 62 Q320 40 340 55 V170 H0Z" fill="#4f9461"/>'
+   +'<rect y="140" width="340" height="30" fill="#7a5b36"/>';
+  const b=(x,m)=>`<g transform="translate(${x} 34) scale(.98)">${bongo(m)}</g>`;
+  if(co==="toster") s+=b(70,"zdziwiony")+toster(205,90);
+  if(co==="obcy") s+=b(20,"wesoly")+obcy(200,105,.85)+obcy(262,92,1.1,true)+obcy(312,112,.7);
+  if(co==="szarza") s+=b(30,"zdziwiony")+obcy(190,100,1.05,true)+obcy(255,108,.9)+obcy(308,100,.8);
+  if(co==="krzak") s+=b(40,"smutny")+'<circle cx="60" cy="140" r="32" fill="#2f6b40"/><circle cx="108" cy="146" r="36" fill="#38794a"/><circle cx="150" cy="142" r="26" fill="#2f6b40"/>'+obcy(250,98,1.1,true);
+  if(co==="tost") s+=toster(30,92)+'<text x="128" y="82" font-size="34">🍞</text><path d="M96 96 Q140 40 205 88" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" fill="none"/>'+obcy(250,100,1.3,true);
+  if(co==="ul") s+=b(10,"wesoly")+'<path d="M105 105 L175 55" stroke="#6b4423" stroke-width="10" stroke-linecap="round"/><text x="166" y="58" font-size="26">🌿</text>'+ul(195,45)+obcy(262,112,.85)+obcy(312,104,.75,true);
+  if(co==="uczta") s+=b(110,"wesoly")+toster(240,92)+'<text x="55" y="136" font-size="34">🍌</text><text x="215" y="80" font-size="28">🍞</text>';
+  return s+'</svg>';
+}
+
+/* ================== TREŚĆ ==================
+   t: w = jedna odpowiedź (pierwsza poprawna), m = kilka, k = kolejność,
+      s = segregowanie, n = wpisanie wersji, r = wskazanie wiersza */
+const ROZDZIALY = [
+{tytul:"Toster z obozowiska", temat:"Dokumentacja i README", obraz:"toster",
+ opowiesc:["W samym sercu dżungli sympatyczny, choć nieco niezgrabny goryl Bongo usiłował rozgryźć zagadkę tostera. Znalazł go na pobliskim kempingu i ciekawość wzięła górę.",
+  "Szturchał błyszczące pudełko z każdej strony. Instrukcji nie było. Autor tostera najwyraźniej uważał, że „przecież to oczywiste”."],
+ zadania:[
+ {t:"w",p:"Bongo postanawia, że po nim żaden goryl nie będzie tak cierpiał, i pisze plik README. Dla kogo przede wszystkim?",
+  o:["Dla nowej osoby, która chce uruchomić projekt i nie może dopytać autora.","Dla autora, żeby miał pamiątkę.","Dla komputera, który bez README nie uruchomi kodu.","Dla nikogo: dobry kod nie potrzebuje opisu."],
+  h:"Kto najbardziej potrzebuje wskazówek i nie ma ich skąd wziąć?",w:"README ma pozwolić obcej osobie uruchomić i przetestować projekt bez pomocy autora."},
+ {t:"m",p:"Co powinno się znaleźć w README tosterowej aplikacji? Proszę zaznaczyć WSZYSTKIE właściwe.",
+  o:["wymagania (np. wersja Pythona)","polecenia uruchomienia","jak uruchomić testy","opis zmiennych konfiguracyjnych"],
+  z:["hasło administratora, żeby było pod ręką","pełna kopia czatu zespołu"],
+  h:"Chodzi o to, co potrzebne do uruchomienia. Haseł w repozytorium nie zapisujemy nigdy.",w:"Wymagania, uruchomienie, testy, konfiguracja. Hasła trzymamy poza repozytorium, a czat to nie dokumentacja."},
+ {t:"w",p:"Jak najlepiej sprawdzić, czy README jest dobre? To tzw. próba świeżych oczu.",
+  o:["Dać je osobie spoza zespołu i milcząc patrzeć, gdzie utknie.","Przeczytać je samemu trzy razy.","Policzyć słowa: im więcej, tym lepiej.","Opowiadać koledze na głos, co ma wpisać."],
+  h:"Autor zna odpowiedzi, więc nie zauważy braków. I nie wolno podpowiadać.",w:"Każde zawahanie obcej osoby wskazuje brakujące zdanie."},
+ {t:"s",p:"Kto czego szuka? Proszę przypisać każdy dokument do czytelnika.",
+  kosze:["nowy w zespole","dyżurny","przyszły programista"],
+  r:[["README: jak uruchomić i przetestować",0],["Instrukcja operacyjna: co robić, gdy usługa padła",1],["ADR: dlaczego wybraliśmy tę bazę danych",2]],
+  h:"ADR to zapis decyzji architektonicznej: kontekst, decyzja, skutki.",w:"README dla nowej osoby, instrukcja operacyjna dla dyżurnego, ADR dla tego, kto za rok zapyta „dlaczego?”."}
+]},
+{tytul:"Zapach przyciąga gości", temat:"Zgłoszenia i ich waga", obraz:"obcy",
+ opowiesc:["Z tostera uniósł się dziwny, gryzący zapach. Zwabił stado Obcych, świeżo po kolejnym podboju międzygalaktycznym i bardzo głodnych.",
+  "Bongo podniósł wzrok, wyszczerzył się i pomachał: „Cześć! Co słychać? Wpadniecie na… no… tosta?”. Obcy, którzy mieli już otwarte zgłoszenie numer 1, byli zbici z tropu."],
+ zadania:[
+ {t:"w",p:"Bongo zgłasza usterkę. Który opis jest najlepszy?",
+  o:["Wersja 0.9.0: po wciśnięciu dźwigni z 2 kromkami spodziewam się tostów po 2 min, a po 5 min kromki są surowe.","Toster nie działa!!!","Coś jest nie tak, proszę naprawić na wczoraj.","U mnie dziwnie, u kolegi chyba też."],
+  h:"Cztery składniki: co zrobiłem, czego oczekiwałem, co dostałem, w jakiej wersji.",w:"Kroki, wynik oczekiwany, wynik otrzymany i wersja. Z takim opisem da się pracować."},
+ {t:"s",p:"Błąd czy zmiana wymagań? Wymaganie: „Grupa od 10 osób dostaje 10% rabatu”.",
+  kosze:["błąd","zmiana wymagań"],
+  r:[["Grupa 10-osobowa płaci pełną cenę",0],["Kierownik chce rabatu już od 8 osób",1],["Pusty formularz wywraca usługę",0],["Klienci chcą płacić także w bananach",1]],
+  h:"Błąd: program robi inaczej, niż obiecano. Zmiana wymagań: chcemy obiecać coś nowego.",w:"Niezgodność z obietnicą to błąd. Nowe życzenie to zmiana wymagań."},
+ {t:"s",p:"Triaż! Proszę ustalić wagę każdego zgłoszenia.",
+  kosze:["blokujący","poważny","drobny"],
+  r:[["Każdy widzi rezerwacje i dane innych klientów",0],["Raport psuje polskie litery, ale da się to obejść przy imporcie",1],["Przycisk jest przesunięty o 3 piksele",2],["Zapis rezerwacji kasuje poprzednie rezerwacje",0]],
+  h:"Warto zapytać: kogo to dotknie, jak bardzo i czy jest obejście. Utrata lub wyciek danych to najwyższa waga.",w:"Wyciek i utrata danych blokują wydanie. Błąd z obejściem jest poważny. Kosmetyka może poczekać."},
+ {t:"w",p:"Do wydania zostały dwa dni, a jest otwarty błąd blokujący. Wódz Obcych radzi: „Przemianujcie go na drobny”. Co powinien zrobić zespół?",
+  o:["Naprawić błąd albo jawnie przesunąć termin.","Zmienić etykietę na „drobny” i wydać.","Skasować zgłoszenie.","Wydać i liczyć, że nikt nie zauważy."],
+  h:"Czy zmiana etykietki cokolwiek naprawia?",w:"Przemianowanie błędu nie zmienia programu, tylko oszukuje zespół."}
+]},
+{tytul:"W stronę układu pokarmowego", temat:"Ślad zmiany i przegląd", obraz:"szarza",
+ opowiesc:["Przywódca Obcych, olbrzym z paskudną blizną nad lewym okiem, zasyczał: „Będziesz znakomitym dodatkiem do naszego układu pokarmowego, naczelny”.",
+  "„Układu? Pokarmowego? Czyli jak koktajl?” – ucieszył się Bongo. – „Uwielbiam koktajle! Macie może banany?”. Zanim rozpętała się awantura, Bongo postanowił przejrzeć, co właściwie ostatnio zmieniał."],
+ zadania:[
+ {t:"k",p:"Proszę ułożyć drogę jednej poprawki po zamrożeniu funkcji.",
+  o:["zgłoszenie z opisem błędu","test, który zawodzi i odtwarza błąd","najmniejsza poprawka","przegląd prośby o włączenie zmian","nowa wersja z etykietą i wpisem w CHANGELOG"],
+  h:"Najpierw trzeba wiedzieć, co nie działa, i udowodnić to testem.",w:"Zgłoszenie → czerwony test → poprawka → przegląd → wydanie i wpis."},
+ {t:"w",p:"Który komunikat commita zostawia czytelny ślad?",
+  o:["Napraw próg rabatu grupowego (od 10 osób, #17)","poprawki","teraz serio działa","asdf"],
+  h:"Za pół roku ktoś chce wiedzieć, co zrobiono i dlaczego.",w:"Mówi, co zrobiono, i prowadzi do zgłoszenia."},
+ {t:"w",p:"Bongo scalił poprawkę bez testu. Jakie pytanie powinien zadać zespół na przeglądzie?",
+  o:["Dlaczego nasz sposób pracy na to pozwolił?","Kto tu jest najgorszym gorylem?","Czy da się to ukryć przed prowadzącym?","Po co w ogóle komu testy?"],
+  h:"Przegląd to nie śledztwo.",w:"Szukamy dziur w procesie, np. braku ochrony gałęzi głównej, a nie winnych."},
+ {t:"w",p:"Czasy naprawy pięciu zgłoszeń (w dniach): 0, 1, 1, 4, 21. Średnia to 5,4. Ile wynosi mediana i co z tego wynika?",
+  o:["1: zwykle reagujemy szybko, ale jedna sprawa utknęła.","5,4: mediana to to samo co średnia.","21: liczy się tylko najgorszy wynik.","4: czyli wszystko trwa cztery dni."],
+  h:"Mediana to wartość środkowa w uporządkowanym ciągu.",w:"Środkowa z pięciu liczb to 1. Duża różnica względem średniej każe zapytać, dlaczego jedno zgłoszenie leżało 21 dni."}
+]},
+{tytul:"Twarzą w krzaki", temat:"Instrukcja operacyjna i kontrola stanu", obraz:"krzak",
+ opowiesc:["Obcy ruszyli do szarży, kłapiąc pazurami. Zaskoczony Bongo potknął się o własne nogi i wylądował twarzą w krzaku.",
+  "Leżąc tam, pomyślał (po raz pierwszy tego dnia): „Gdybym miał spisane, co robić w razie awarii, nie musiałbym tego wymyślać z liściem w nosie”."],
+ zadania:[
+ {t:"w",p:"Czym jest instrukcja operacyjna (runbook)?",
+  o:["Listą kroków dla zestresowanego dyżurnego: polecenia, spodziewane wyniki, kiedy wezwać pomoc.","Esejem o historii projektu.","Spisem wszystkich funkcji w kodzie.","Regulaminem zaliczenia."],
+  h:"Piątek, 21:40, nic nie działa. Czego potrzeba dyżurnemu?",w:"Konkretne polecenia, oczekiwane wyniki i próg wezwania pomocy."},
+ {t:"k",p:"Usługa rezerwacji zwraca błąd 500. Proszę ułożyć rozsądną kolejność działań.",
+  o:["sprawdzenie adresu /health","lektura ostatnich wpisów w dzienniku zdarzeń","przywrócenie działania (restart albo powrót do poprzedniej wersji)","potwierdzenie, że usługa znów działa","spisanie zdarzenia i analiza przyczyn"],
+  h:"Najpierw rozpoznanie, potem przywrócenie usługi, na końcu spokojne dochodzenie.",w:"Rozpoznanie, przywrócenie, potwierdzenie, a potem analiza."},
+ {t:"w",p:"Kontrola stanu zwraca: usługa „ok”, baza „błąd: brak tabeli”. Jaki kod odpowiedzi ma sens?",
+  o:["503 – usługa chwilowo niedostępna","200 – wszystko w porządku","404 – nie ma takiej strony","201 – utworzono nowy zasób"],
+  h:"Usługa bez bazy jest dla klienta bezużyteczna. To problem po stronie serwera.",w:"503 mówi uczciwie: teraz nie obsłużę. Kod 200 oszukiwałby monitorowanie."},
+ {t:"m",p:"Co czyni instrukcję operacyjną wiarygodną? Proszę zaznaczyć WSZYSTKIE właściwe.",
+  o:["przećwiczyła ją osoba, która jej nie pisała","kroki nieodwracalne mają ostrzeżenia","ma datę ostatniego sprawdzenia"],
+  z:["zawiera hasła do serwera","każdy krok brzmi: „sprawdź, czy wszystko dobrze”"],
+  h:"Chodzi o próbę na sucho, ostrożność i aktualność. A także o bezpieczeństwo.",w:"Przećwiczona, ostrożna, aktualna. Bez haseł i bez ogólników."},
+ {t:"w",p:"Kiedy wiemy, że mamy kopię zapasową?",
+  o:["Gdy udało się z niej odtworzyć dane.","Gdy istnieje plik o nazwie backup.","Gdy ktoś obiecał, że ją robi.","Gdy dysk jest duży."],
+  h:"Plik to jeszcze nie dowód.",w:"Dopiero przećwiczone odtworzenie dowodzi, że kopia działa."}
+]},
+{tytul:"Tost w gardle", temat:"Testy i bramka wydania", obraz:"tost",
+ opowiesc:["Obcy już zbliżali się, by zadać ostateczny cios, gdy wymachujące łapy Bongo przypadkiem uruchomiły toster. Wystrzelony tost utkwił wodzowi prosto w gardle.",
+  "Potwór wrzasnął i zaczął się zataczać, a jego kompani, zdezorientowani, pokłócili się, czy to był błąd, czy nowa funkcja."],
+ zadania:[
+ {t:"r",p:"Rabat należy się OD 10 osób. Który wiersz zawiera błąd? (// to dzielenie bez reszty)",
+  o:["def cena(osoby, bilet=30):","    suma = osoby * bilet","    if osoby > 10:","        return suma * 90 // 100","    return suma"], dobra:2,
+  h:"Proszę sprawdzić w myśli, co dostanie grupa dokładnie 10-osobowa.",w:"Powinno być osoby >= 10. Znak > pomija grupę dokładnie 10-osobową."},
+ {t:"m",p:"Które liczby osób najlepiej wykryją taki błąd na progu? Proszę zaznaczyć DWIE: tuż przed progiem i na progu.",
+  o:["9","10"], z:["1","50","1000"],
+  h:"To przypadki brzegowe.",w:"9 i 10. Tam mylą się znaki > oraz >=."},
+ {t:"w",p:"Test napisany dla tego błędu uruchomiono PRZED poprawką i… przeszedł. Co to oznacza?",
+  o:["Test nie sprawdza tego błędu i trzeba go poprawić.","Błąd sam się naprawił.","Można od razu wydawać.","Testy przed poprawką zawsze przechodzą."],
+  h:"Test odtwarzający błąd powinien najpierw być czerwony.",w:"Tylko test, który zawodzi na błędnym kodzie, dowodzi, że łapie ten błąd."},
+ {t:"w",p:"Bramka wydania: testy ✅, błędy blokujące ✅, czysty klon ✅, odtworzenie kopii ⛔. Co teraz?",
+  o:["Wstrzymać wydanie i przećwiczyć odtworzenie (albo jawnie zapisać inną decyzję).","Zmienić ⛔ na ✅, bo kopia na pewno działa.","Wydać: trzy z czterech to dobra ocena.","Po cichu usunąć warunek z listy."],
+  h:"Bramka ma mówić prawdę.",w:"Jedno „nie” zamyka bramkę. Ewentualny wyjątek musi być jawny, z osobą odpowiedzialną i terminem."},
+ {t:"w",p:"Co to jest „czysty klon”?",
+  o:["Pobranie repozytorium do pustego folderu i uruchomienie projektu wyłącznie według README.","Skasowanie historii zmian.","Kopia laptopa autora z wszystkimi plikami.","Formatowanie dysku przed zajęciami."],
+  h:"Tak zobaczy projekt ktoś obcy.",w:"Czysty klon ujawnia brakujące pliki, nieopisane zależności i ścieżki z komputera autora."}
+]},
+{tytul:"Gałąź i ul", temat:"Wersje, wydanie, wycofanie", obraz:"ul",
+ opowiesc:["Wciąż oszołomiony Bongo wygramolił się z krzaków i grubą gałęzią zwalił Obcych z nóg. Zanim wstali, chwycił ul i cisnął nim w sam środek stada.",
+  "Rozwścieczone pszczoły miały bardzo precyzyjny numer wersji i żadnego planu wycofania. Obcy też go nie mieli."],
+ zadania:[
+ {t:"n",p:"Toster ma wersję 1.0.0. Naprawiono tylko błąd, nic poza tym się nie zmieniło. Proszę wpisać nowy numer wersji.",
+  odp:"1.0.1",h:"MAJOR.MINOR.PATCH: który człon rośnie przy samej poprawce?",w:"Poprawka zgodna wstecz podnosi PATCH: 1.0.1."},
+ {t:"n",p:"Do wersji 1.0.1 dodano nową, nieobowiązkową funkcję „podgrzewanie bananów”. Stare sposoby użycia działają. Jaki numer?",
+  odp:"1.1.0",h:"Nowa możliwość zgodna wstecz. Co dzieje się z członem po prawej?",w:"Rośnie MINOR, a PATCH się zeruje: 1.1.0."},
+ {t:"n",p:"Teraz pole „czas” (w minutach) zastąpiono polem „czas_s” (w sekundach). Stare programy przestają działać. Wersja po 1.1.0?",
+  odp:"2.0.0",h:"To zmiana niezgodna wstecz.",w:"Zmiana niezgodna wstecz podnosi MAJOR: 2.0.0."},
+ {t:"k",p:"Proszę uporządkować wersje od najwcześniejszej do najpóźniejszej.",
+  o:["0.9.1","1.0.0-rc.1","1.0.0-rc.2","1.0.0","1.9.0","1.10.0"],
+  h:"Kandydat (rc) poprzedza wydanie właściwe. Człony to liczby, nie litery: 10 jest większe niż 9.",w:"rc.1 < rc.2 < 1.0.0, a 1.10.0 jest później niż 1.9.0."},
+ {t:"w",p:"Próby kandydata 1.0.0-rc.1 wykryły błąd. Poprawiono jeden wiersz. Co dalej?",
+  o:["Utworzyć rc.2 i powtórzyć próby.","Od razu nadać etykietę 1.0.0: to tylko jeden wiersz.","Przesunąć etykietę rc.1 na nowy commit.","Wydać 2.0.0, żeby brzmiało lepiej."],
+  h:"Jeden wiersz też potrafi coś zepsuć.",w:"Nowy kandydat i nowe próby. Opublikowanych etykiet nie przesuwamy."},
+ {t:"w",p:"Który wpis w CHANGELOG jest najlepszy dla użytkownika?",
+  o:["Naprawiono: grupa 10-osobowa otrzymuje rabat (#17).","Zrefaktoryzowano klasę PriceService.","fix","Różne ulepszenia."],
+  h:"Użytkownik chce wiedzieć, co się zmieniło DLA NIEGO.",w:"Opisuje odczuwalny skutek i prowadzi do zgłoszenia."},
+ {t:"k",p:"Zespół wdraża nową wersję z planem wycofania. Proszę ułożyć kroki.",
+  o:["kopia bazy danych","wdrożenie nowej wersji","test dymny","test zawiódł: powrót do poprzedniej wersji","szukanie przyczyny i poprawka z testem"],
+  h:"Najpierw zabezpieczamy dane, potem zmieniamy. Usługę przywracamy przed dochodzeniem.",w:"Kopia → wdrożenie → test dymny → w razie porażki powrót → analiza."}
+]},
+{tytul:"Zwycięski tost", temat:"Prezentacja i retrospektywa", obraz:"uczta",
+ opowiesc:["Ostatni Obcy zniknął w gęstwinie, ścigany przez pszczoły i radosne pohukiwania. Bongo spojrzał na toster: „Chyba rozgryzłem! Trzeba do niego włożyć chleb!”.",
+  "Usiadł z grzanką, wciąż trochę skołowany. Została ostatnia rzecz: opowiedzieć dżungli, jak to było, i czegoś się z tego nauczyć."],
+ zadania:[
+ {t:"w",p:"Bongo przygotowuje pokaz dla dżungli. Co uruchamia?",
+  o:["Dokładnie wydaną wersję 1.0.0, według spisanego scenariusza, z planem B.","Najnowszy, nigdy nie sprawdzony kod z laptopa.","Nic: pokaże 40 slajdów z kodem.","Wersję kolegi, której nie widział."],
+  h:"Pokazuje się to, co zostało wydane i sprawdzone.",w:"Wydana wersja, scenariusz i zapas na wypadek awarii."},
+ {t:"w",p:"Jaki jest cel retrospektywy?",
+  o:["Ulepszyć sposób pracy zespołu.","Wskazać winnego.","Dopisać nowe funkcje.","Ponarzekać i rozejść się."],
+  h:"Przedmiotem rozmowy nie jest sam program.",w:"Retrospektywa dotyczy sposobu pracy i kończy się działaniami."},
+ {t:"w",p:"Które działanie po retrospektywie jest najlepsze?",
+  o:["Ola do piątku ustawi w CI wymóg zielonych testów; sprawdzimy, czy czerwonej gałęzi nie da się scalić.","Musimy się bardziej starać.","Więcej komunikacji!","Ktoś kiedyś powinien zająć się testami."],
+  h:"Właściciel, termin, sposób sprawdzenia.",w:"Ma właścicielkę, termin i sprawdzian."},
+ {t:"k",p:"Proszę ułożyć łańcuch „dlaczego?” od skutku do przyczyny w sposobie pracy.",
+  o:["błąd trafił do użytkowników","nie było testu, który by go wykrył","poprawkę scalono bez przeglądu","gałąź main nie miała ochrony"],
+  h:"Każdy następny punkt odpowiada na „dlaczego?” zadane poprzedniemu.",w:"Działanie nasuwa się samo: włączyć ochronę gałęzi main."},
+ {t:"m",p:"Finał! Co obiecuje wydanie 1.0.0? Proszę zaznaczyć WSZYSTKIE prawdziwe zdania.",
+  o:["mamy określony publiczny interfejs","wiemy, jak zgłaszać i obsługiwać błędy","zmiany niezgodne wstecz zasygnalizujemy numerem 2.0.0"],
+  z:["program nie ma żadnych błędów","nigdy więcej niczego nie zmienimy","użytkownik nie potrzebuje notatek o zmianach"],
+  h:"Obietnica dotyczy odpowiedzialności, nie doskonałości.",w:"1.0.0 to odpowiedzialność za interfejs, a nie gwarancja bezbłędności."}
+]}
+];
+
+/* ================== SILNIK ================== */
+const BANANY=4, KLUCZ="bongo-pru-t7-v1", SOL="toster-ul-galaz";
+const $=id=>document.getElementById(id);
+const E=(tag,kl,txt)=>{const x=document.createElement(tag); if(kl)x.className=kl; if(txt!==undefined)x.textContent=txt; return x;};
+const WSZYSTKICH=ROZDZIALY.reduce((a,r)=>a+r.zadania.length,0);
+const nowy=()=>({imie:"",r:0,z:0,faza:"start",banany:BANANY,bledy:0,powtorki:0,start:0,koniec:0});
+let S=nowy();
+function zapisz(){try{localStorage.setItem(KLUCZ,JSON.stringify(S));}catch(e){}}
+function wczytaj(){try{const x=JSON.parse(localStorage.getItem(KLUCZ)); if(x&&x.imie&&x.r<ROZDZIALY.length&&x.z<ROZDZIALY[x.r].zadania.length)S=Object.assign(nowy(),x);}catch(e){}}
+function tasuj(a){const b=a.slice(); for(let i=b.length-1;i>0;i--){const j=Math.random()*(i+1)|0; [b[i],b[j]]=[b[j],b[i]];} return b;}
+function tasujInaczej(a){let b=tasuj(a), n=0; while(n++<20 && b.every((v,i)=>v===a[i])) b=tasuj(a); return b;}
+
+function pasek(){
+  let zrobione=0; for(let i=0;i<S.r;i++)zrobione+=ROZDZIALY[i].zadania.length; zrobione+=S.z;
+  if(S.faza==="koniec")zrobione=WSZYSTKICH;
+  $("postep").style.width=(100*zrobione/WSZYSTKICH)+"%";
+  $("stan").textContent=(S.faza==="zadanie")?`Rozdz. ${S.r+1}/${ROZDZIALY.length} · ${"🍌".repeat(S.banany)}`:"";
+  $("naglowek").hidden=$("pasek").hidden=(S.faza==="koniec");
+}
+function ekran(...el){$("ekran").replaceChildren(...el); pasek(); window.scrollTo(0,0);}
+function karta(html){const k=E("section","karta"); if(html)k.innerHTML=html; return k;}
+function guzik(txt,fn,kl){const b=E("button",kl===undefined?"glowny":kl,txt); b.type="button"; b.addEventListener("click",fn); return b;}
+
+function start(){
+  S.faza="start";
+  const k=karta(scena("obcy")+'<h1>Bongo kontra Źli Obcy</h1><p class="opowiesc">Goryl, toster, ul i stado żarłocznych przybyszów z kosmosu. Bongo ma wielkie serce i fatalną koordynację. Przyda mu się Państwa wiedza z wykładu: o dokumentacji, zgłoszeniach, wydaniach i retrospektywie.</p>'
+   +`<p class="uwaga">Około 30 minut · ${ROZDZIALY.length} rozdziałów · ${WSZYSTKICH} zadań. W każdym rozdziale są ${BANANY} banany. Pomyłka zjada jednego; gdy znikną wszystkie, rozdział zaczyna się od nowa. Na końcu czeka certyfikat: <b>zrzut ekranu z nim jest rozwiązaniem, które należy przesłać</b>.</p>`);
+  const l=E("label",null,"Imię i nazwisko (trafią na certyfikat)"); l.htmlFor="imie";
+  const i=E("input"); i.id="imie"; i.autocomplete="name"; i.maxLength=50; i.value=S.imie;
+  const blad=E("p","uwaga");
+  k.append(l,i,guzik("Ruszam w dżunglę 🌿",()=>{
+    const v=i.value.trim().replace(/\s+/g," ");
+    if(v.split(" ").length<2||v.length<5){blad.textContent="Proszę wpisać imię i nazwisko."; i.focus(); return;}
+    S=nowy(); S.imie=v; S.start=Date.now(); opowiesc();
+  }),blad);
+  ekran(k);
+}
+function opowiesc(){
+  S.faza="opowiesc"; zapisz();
+  const R=ROZDZIALY[S.r];
+  const k=karta(scena(R.obraz));
+  k.append(E("div","nad",`Rozdział ${S.r+1} · ${R.temat}`),E("h2",null,R.tytul));
+  R.opowiesc.forEach(t=>k.append(E("p","opowiesc",t)));
+  k.append(guzik("Do zadań",()=>{S.z=0; S.banany=BANANY; zadanie();}));
+  ekran(k);
+}
+function zadanie(){
+  S.faza="zadanie"; zapisz();
+  const R=ROZDZIALY[S.r], Z=R.zadania[S.z];
+  const k=karta();
+  k.append(E("div","nad",`${R.temat} · zadanie ${S.z+1} z ${R.zadania.length}`),E("h2",null,Z.p));
+  const pole=E("div"), wynik=E("div"); wynik.setAttribute("aria-live","polite");
+  k.append(pole,wynik);
+  const sprawdz=guzik("Sprawdzam",()=>{});
+  let ocen;                                   // zwraca true/false albo null (niepełna odpowiedź)
+
+  if(Z.t==="w"||Z.t==="r"){
+    let wyb=null; const lista=E("div","opcje");
+    const idx=Z.o.map((_,i)=>i);
+    (Z.t==="w"?tasuj(idx):idx).forEach(i=>{
+      const b=guzik(Z.o[i],()=>{wyb=i; lista.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));},"opcja"+(Z.t==="r"?" mono":""));
+      b.setAttribute("aria-pressed","false"); b.dataset.i=i; lista.append(b);
+    });
+    pole.append(lista);
+    ocen=()=>wyb===null?null:wyb===(Z.t==="r"?Z.dobra:0);
+  } else if(Z.t==="m"){
+    const lista=E("div","opcje");
+    tasuj(Z.o.map(t=>[t,1]).concat(Z.z.map(t=>[t,0]))).forEach(([t,ok])=>{
+      const b=guzik(t,()=>b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true"),"opcja");
+      b.setAttribute("aria-pressed","false"); b.dataset.ok=ok; lista.append(b);
+    });
+    pole.append(lista);
+    ocen=()=>{const bs=[...lista.children]; if(!bs.some(b=>b.getAttribute("aria-pressed")==="true"))return null;
+      return bs.every(b=>(b.getAttribute("aria-pressed")==="true")===(b.dataset.ok==="1"));};
+  } else if(Z.t==="k"){
+    let uloz=[]; const rzad=tasujInaczej(Z.o.map((_,i)=>i));
+    const kol=E("ol","kolejka"), pula=E("div","opcje");
+    const rysuj=()=>{
+      kol.replaceChildren(...Z.o.map((_,p)=>E("li",p<uloz.length?"pelne":"",p<uloz.length?Z.o[uloz[p]]:"…")));
+      pula.replaceChildren(...rzad.filter(i=>!uloz.includes(i)).map(i=>{const b=guzik(Z.o[i],()=>{uloz.push(i); rysuj();},"opcja"); b.dataset.i=i; return b;}));
+    };
+    const cofnij=guzik("↩ Cofnij ostatni",()=>{if(!sprawdz.disabled){uloz.pop(); rysuj();}},"maly");
+    cofnij.style.marginTop="8px";
+    pole.append(E("p","uwaga","Proszę dotykać kafelków w kolejności od pierwszego do ostatniego."),kol,cofnij,pula); rysuj();
+    ocen=()=>uloz.length<Z.o.length?null:uloz.every((v,i)=>v===i);
+  } else if(Z.t==="s"){
+    const lista=E("div","opcje"), wybory=new Array(Z.r.length).fill(null);
+    tasuj(Z.r.map((_,i)=>i)).forEach(i=>{
+      const d=E("div","rzecz"); d.append(E("div",null,Z.r[i][0])); const kosze=E("div","kosze");
+      Z.kosze.forEach((n,j)=>{const b=guzik(n,()=>{wybory[i]=j; kosze.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));},"opcja");
+        b.style.textAlign="center"; b.setAttribute("aria-pressed","false"); b.dataset.i=i; b.dataset.j=j; kosze.append(b);});
+      d.append(kosze); lista.append(d);
+    });
+    pole.append(lista);
+    ocen=()=>wybory.includes(null)?null:wybory.every((v,i)=>v===Z.r[i][1]);
+  } else if(Z.t==="n"){
+    const i=E("input"); i.id="wersja"; i.inputMode="decimal"; i.placeholder="np. 3.2.1"; i.autocomplete="off"; i.setAttribute("aria-label","Numer wersji");
+    i.addEventListener("keydown",e=>{if(e.key==="Enter"&&!sprawdz.disabled)sprawdz.click();});
+    pole.append(i);
+    ocen=()=>{const v=i.value.trim().replace(/,/g,".").replace(/^v/i,""); return v?v===Z.odp:null;};
+  }
+
+  const podp=E("p","uwaga");
+  sprawdz.addEventListener("click",()=>{
+    const ok=ocen();
+    if(ok===null){podp.textContent="Proszę najpierw dokończyć odpowiedź."; return;}
+    podp.textContent=""; sprawdz.disabled=true; sprawdz.hidden=true;
+    pole.querySelectorAll("button,input").forEach(x=>x.disabled=true);
+    const w=E("div","werdykt"+(ok?"":" zle"));
+    if(ok){
+      w.append(E("p",null,["Brawo! Bongo klaszcze.","Tak jest! Obcy bledną.","Świetnie! Banan uznania.","Dobrze! Toster mruczy."][Math.random()*4|0]),E("p",null,Z.w));
+      const ostatnie=S.z+1===R.zadania.length;
+      /* postęp zapisujemy od razu, żeby odświeżenie strony go nie zgubiło */
+      const dalej=()=>{ if(!ostatnie){zadanie();} else {koniecRozdzialu();} };
+      if(!ostatnie){S.z++;} zapisz();
+      w.append(guzik(ostatnie?"Zakończ rozdział":"Dalej",dalej));
+    } else {
+      S.bledy++; S.banany--; zapisz(); pasek();
+      if(S.banany<=0){
+        S.powtorki++; S.z=0; S.banany=BANANY; S.faza="opowiesc"; zapisz();
+        w.append(E("p",null,"Skończyły się banany!"),E("p",null,Z.h),E("p",null,"Rozdział zaczyna się od początku. Warto zajrzeć do notatek z wykładu."),guzik("Od początku rozdziału",opowiesc));
+      } else {
+        w.append(E("p",null,"Jeszcze nie. Bongo gubi banana."),E("p",null,"Wskazówka: "+Z.h));
+        const b=guzik("Spróbuj ponownie",zadanie); b.disabled=true; w.append(b);
+        let t=5; b.textContent=`Chwila namysłu… ${t}`;
+        const zegar=setInterval(()=>{t--; if(t>0)b.textContent=`Chwila namysłu… ${t}`; else{clearInterval(zegar); b.disabled=false; b.textContent="Spróbuj ponownie";}},1000);
+      }
+    }
+    wynik.append(w); w.scrollIntoView({block:"nearest",behavior:"smooth"});
+  });
+  k.append(sprawdz,podp);
+  ekran(k);
+}
+function koniecRozdzialu(){
+  if(S.r+1<ROZDZIALY.length){
+    const R=ROZDZIALY[S.r];
+    S.r++; S.z=0; S.banany=BANANY; S.faza="opowiesc"; zapisz();
+    const k=karta(`<h1>🍌 Rozdział zaliczony!</h1><p style="text-align:center">Opanowany temat: <b>${R.temat}</b>.</p><p style="text-align:center" class="uwaga">Ukończone rozdziały: ${S.r} z ${ROZDZIALY.length}.</p>`);
+    k.append(guzik("Następny rozdział",opowiesc)); ekran(k);
+  } else { S.koniec=Date.now(); S.faza="koniec"; zapisz(); final(); }
+}
+function final(){
+  const k=karta(scena("uczta")+'<h2>Legenda dżungli</h2><p class="opowiesc">I tak dżungla zaczęła szeptać o potężnym gorylu, który pokonał straszliwych Obcych, mając do dyspozycji toster, ul i naprawdę kiepską koordynację. Bongo dodaje, że miał jeszcze Państwa pomoc, i to przesądziło sprawę.</p>');
+  k.append(guzik("Odbieram certyfikat 🏆",certyfikat)); ekran(k);
+}
+
+/* ---------- certyfikat ---------- */
+function skrot(t){
+  const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let wyn="";
+  for(let s=0;s<2;s++){let h=2166136261^(s*7919);
+    for(const c of t+SOL){h^=c.codePointAt(0); h=Math.imul(h,16777619)>>>0;}
+    for(let i=0;i<4;i++){wyn+=A[h&31]; h>>>=5;}}
+  return wyn.slice(0,4)+"-"+wyn.slice(4);
+}
+const dwa=n=>String(n).padStart(2,"0");
+const data=ms=>{const d=new Date(ms); return `${dwa(d.getDate())}.${dwa(d.getMonth()+1)}.${d.getFullYear()} ${dwa(d.getHours())}:${dwa(d.getMinutes())}`;};
+const kod=(imie,kiedy,bledy,min)=>skrot([imie.trim().toLowerCase(),kiedy.trim(),+bledy,+min].join("|"));
+function certyfikat(){
+  const min=Math.max(1,Math.round((S.koniec-S.start)/60000)), kiedy=data(S.koniec);
+  const ranga=S.bledy===0?"Arcypogromca Złotego Tostu":S.bledy<=5?"Pogromca Pierwszej Klasy":S.bledy<=12?"Pogromca Zahartowany w Krzakach":"Pogromca Niezłomny";
+  const c=E("section","cert"); c.id="certyfikat";
+  c.innerHTML='<div class="gora">★ Dżungla Wydań ★</div><h1>Certyfikat Pogromcy<br>Złych Obcych</h1>'
+    +`<svg viewBox="0 0 120 120" role="img" aria-label="Goryl Bongo">${bongo("wesoly")}</svg>`
+    +'<p>Ja, znakomity goryl Bongo, zaświadczam, że</p><div class="imie"></div>'
+    +'<p>to postrach Złych Obcych, których pokonały: dokumentacja, test, rozsądny numer wersji i jedna grzanka.</p>'
+    +`<p class="ranga">${ranga}</p>`
+    +`<p class="dane">Zadania: ${WSZYSTKICH}/${WSZYSTKICH} · pomyłki: ${S.bledy} · powtórzone rozdziały: ${S.powtorki}<br>Data: ${kiedy} · czas gry: ${min} min<br>Kod: <b id="kodcert"></b><br>PRU · wykład 7</p>`
+    +'<div class="podpis"><div><span class="kto">Bongo</span><small>goryl, pogromca, tosterolog</small></div>'
+    +'<svg class="pieczec" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="none" stroke="#9a2a18" stroke-width="3"/><circle cx="40" cy="40" r="31" fill="none" stroke="#9a2a18" stroke-width="1"/><g fill="#9a2a18"><ellipse cx="40" cy="49" rx="15" ry="12"/><ellipse cx="22" cy="36" rx="5" ry="7" transform="rotate(-30 22 36)"/><ellipse cx="32" cy="27" rx="5" ry="8"/><ellipse cx="46" cy="26" rx="5" ry="8"/><ellipse cx="58" cy="35" rx="5" ry="7" transform="rotate(30 58 35)"/></g></svg></div>';
+  c.querySelector(".imie").textContent=S.imie;
+  c.querySelector("#kodcert").textContent=kod(S.imie,kiedy,S.bledy,min);
+  ekran(c,E("div","prosba","📸 Proszę teraz zrobić zrzut ekranu z certyfikatem i przesłać go jako rozwiązanie."),
+    guzik("Gra od nowa",()=>{ if(confirm("Skasować wynik i certyfikat?")){S=nowy(); zapisz(); start();} },"tekstowy"));
+}
+
+/* ---------- sprawdzanie kodu: adres z dopiskiem #sprawdz ---------- */
+function weryfikacja(){
+  const k=karta('<h2>Sprawdzanie kodu z certyfikatu</h2><p class="uwaga">Dane należy przepisać dokładnie tak, jak na zrzucie.</p>');
+  const pola=[["w-imie","Imię i nazwisko"],["w-data","Data (dd.mm.rrrr gg:mm)"],["w-bledy","Pomyłki"],["w-min","Czas gry w minutach"],["w-kod","Kod"]].map(([id,n])=>{
+    const l=E("label",null,n); l.htmlFor=id; const i=E("input"); i.id=id; k.append(l,i); return i;});
+  const w=E("p"); w.id="w-wynik";
+  k.append(guzik("Sprawdź",()=>{const [a,b,c,d,e]=pola.map(x=>x.value);
+    w.textContent=kod(a.replace(/\s+/g," "),b,c,d)===e.trim().toUpperCase()?"✅ Kod zgodny z danymi.":"⛔ Kod NIE zgadza się z danymi.";}),w);
+  S.faza="start"; ekran(k);
+}
+
+/* ---------- uruchomienie ---------- */
+function uruchom(){
+  if(location.hash==="#sprawdz"){weryfikacja(); return;}
+  wczytaj();
+  if(S.faza==="koniec"&&S.koniec){certyfikat();}
+  else if(S.imie&&S.start){
+    const k=karta('<h2>Bongo czeka!</h2>');
+    k.append(E("p",null,`Zapisana gra: ${S.imie}, rozdział ${S.r+1} z ${ROZDZIALY.length}.`),
+      guzik("Gram dalej",()=>{S.faza==="zadanie"?zadanie():opowiesc();}),
+      guzik("Zaczynam od nowa",()=>{S=nowy(); zapisz(); start();},"maly"));
+    const f=S.faza; ekran(k); S.faza=f;
+  } else start();
+}
+window.addEventListener("hashchange",()=>location.reload());
+uruchom();
+</script>
+</body>
+</html>
